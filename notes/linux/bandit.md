@@ -63,3 +63,28 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Tentei:** Li o manual. Tentei primeiro `find . -type f`; encontrei várias entradas; refinei para `find . -type f -readable -size 1033 ! -executable`. Não refinou o suficiente.
 - **Resolvi com:** Por fim usei `find . -readable -type f -size 1033c ! -executable` que me devolveu um arquivo apenas.
 - **Aprendi:** `find` é um comando útil que não liga para arquivos ocultos. A estrutura segue `find <onde> <teste>`. `-size X` sem unidade significa X blocos de 512 bytes. Se usar o c significa aquela quantidade de bytes. ! nega o próximo teste.
+
+### Nível 6 → 7
+- **Pedido:** The password for the next level is stored somewhere on the server and has all of the following properties: owned by user bandit7; owned by group bandit6; 33 bytes in size
+- **Tentei:** Com o `ls` não encontrei nada. Tentei o `find` no servidor direto e o terminal retornou incontáveis resultados. Cancelei e comecei a filtrar por `-user`, `-group` e `-size`. O resultado retornou vários arquivos com permission denied.
+- **Resolvi com:** Usei o `find /. -user bandit7 -group bandit6 -size 33c 2>/dev/null`.
+- **Aprendi:** Listar `find /` em um servidor não é inteligente. Utilizar o `2>/dev/null` para jogar as mensagens com erro de permissão no lixo e ficar só com os arquivos possíveis de acessar. Os programas têm 2 canais de saída, um deles retorna o esperado e o outro retorna os erros. É possível filtrar os erros para um lixo especial, `/dev/null`, e mostrar só os resultados que não dão erro de permissão.
+
+### Nível 7 → 8
+- **Pedido:** The password for the next level is stored in the file data.txt next to the word millionth
+- **Tentei:** Dei um `ls` para ver o nome do arquivo.
+- **Resolvi com:** Usei `grep millionth data.txt`.
+- **Aprendi:** `grep` procura a linha de texto dentro de arquivos.
+
+### Nível 8 → 9
+- **Pedido:** The password for the next level is stored in the file data.txt and is the only line of text that occurs only once
+- **Tentei:** Comecei com `ls` para ver o nome do arquivo. Tentei então opções com `grep`, `sort` e `uniq`, usando o valor `-u` depois do `uniq`.
+- **Resolvi com:** Usei `sort data.txt | uniq -u`.
+- **Aprendi:** O `grep` só funciona se você tiver os parâmetros para busca, no caso, a opção e o arquivo. Sem isso ele falha. Como o desafio não falou nada que estava perto, nem uma palavra que poderia ser reconhecida, o `grep` não fazia sentido aqui. Apenas o `sort` pode ser usado para filtrar e posteriormente usar o `uniq` para fazer a filtragem de duplicatas ou coisas únicas. O `-u` é exatamente para pegar a única ocorrência.
+
+### Nível 9 → 10
+- **Pedido:** The password for the next level is stored in the file data.txt in one of the few human-readable strings, preceded by several ‘=’ characters.
+- **Tentei:** Comecei com `ls` para ver o nome do arquivo. Tentei usar `grep == data.txt | strings` mas o resultado do `grep` era `binary file matches`. 
+- **Resolvi com:** Troquei e usei `strings data.txt | grep ===`.
+- **Aprendi:** A ordem dos comandos importa. Quem abre o arquivo tem que vir primeiro, e a filtragem é depois. O strings é usado para transformar, nesse caso, dados binários em texto. 
+
