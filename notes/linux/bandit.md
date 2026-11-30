@@ -51,3 +51,15 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Tentei:** Tentei visualizar a pasta com `ls` normal e não funcionou.
 - **Resolvi com:** Utilizei `ls -A` para listar os documentos escondidos. Uma vez que achei o nome do doc, um `cat` simples me mostrou a chave.
 - **Aprendi:** Utilizar `-A` para listar tudo que está no diretório, mesmo escondido ele aparece.
+
+### Nível 4 → 5
+- **Pedido:** The password for the next level is stored in the only human-readable file in the inhere directory. Tip: if your terminal is messed up, try the “reset” command.
+- **Tentei:** Abri o diretório `inhere` e achei 10 arquivos, todos começando com '-file0x', onde x variava de 0 a 9. Quando fui ler com `cat`, esqueci do endereço completo do diretório.
+- **Resolvi com:** Utilizei `cat ~/inhere/-file0x`, lendo arquivo por arquivo, até achar um que não era um arquivo binário.
+- **Aprendi:** Usar o comando file para listar o tipo de conteúdo que um arquivo contém em um diretório.
+
+### Nível 5 → 6
+- **Pedido:** The password for the next level is stored in a file somewhere under the inhere directory and has all of the following properties: human-readable; 1033 bytes in size; not executable
+- **Tentei:** Li o manual. Tentei primeiro `find . -type f`; encontrei várias entradas; refinei para `find . -type f -readable -size 1033 ! -executable`. Não refinou o suficiente.
+- **Resolvi com:** Por fim usei `find . -readable -type f -size 1033c ! -executable` que me devolveu um arquivo apenas.
+- **Aprendi:** `find` é um comando útil que não liga para arquivos ocultos. A estrutura segue `find <onde> <teste>`. `-size X` sem unidade significa X blocos de 512 bytes. Se usar o c significa aquela quantidade de bytes. ! nega o próximo teste.
