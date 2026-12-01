@@ -88,3 +88,14 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Resolvi com:** Troquei e usei `strings data.txt | grep ===`.
 - **Aprendi:** A ordem dos comandos importa. Quem abre o arquivo tem que vir primeiro, e a filtragem é depois. O strings é usado para transformar, nesse caso, dados binários em texto. 
 
+### Nível 9 → 10
+- **Pedido:** The password for the next level is stored in the file data.txt, which contains base64 encoded data
+- **Tentei:** Comecei com `ls` para ver o nome do arquivo.
+- **Resolvi com:** Usei `base64 -d data.txt`.
+- **Aprendi:** `base64` é um comando para encodar ou decodar base64.
+
+### Nível 10 → 11
+- **Pedido:** The password for the next level is stored in the file data.txt, which contains base64 encoded data
+- **Tentei:** Comecei com `ls` para ver o nome do arquivo. Usei cat data.txt para ver o texto cifrado. Depois tentei pegar a senha cifrada e usar echo TEBbmJCB8DlA0zTewHxVQ0JPLxMvDkeA | tr 'a-z' 'A-Z' 13, mas não deu certo. Depois tentei cat data.txt | tr 'ab' 'no' mas também não deu certo. Então tentei cat data.txt | tr 'a-zA-Z' 'n-mN-M', mas o tr não dá a volta completa no alfabeto, sendo necessário ir até a letra Z e depois do A até o final. 
+- **Resolvi com:** Usei cat data.txt | tr 'a-zA-Z' 'n-za-mN-ZA-M'.
+- **Aprendi:** tr é um comando para traduzir textos em outros, utilizando de parâmetros que você mesmo define. No meu caso eu precisava dar uma volta no alfabeto, já que A -> N, e N -> A. Assim, tinha que percorrer do N até o Z, e do A até o M, para completar a volta no alfabeto. As listas criadas são independentes, então ele substitui um caractere pelo da outra, e o que não estiver na lista, fica igual, como números, espaço e pontuação.
