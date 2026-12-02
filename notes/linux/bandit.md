@@ -88,14 +88,70 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Resolvi com:** Troquei e usei `strings data.txt | grep ===`.
 - **Aprendi:** A ordem dos comandos importa. Quem abre o arquivo tem que vir primeiro, e a filtragem é depois. O strings é usado para transformar, nesse caso, dados binários em texto. 
 
-### Nível 9 → 10
+### Nível 10 → 11
 - **Pedido:** The password for the next level is stored in the file data.txt, which contains base64 encoded data
 - **Tentei:** Comecei com `ls` para ver o nome do arquivo.
 - **Resolvi com:** Usei `base64 -d data.txt`.
 - **Aprendi:** `base64` é um comando para encodar ou decodar base64.
 
-### Nível 10 → 11
-- **Pedido:** The password for the next level is stored in the file data.txt, which contains base64 encoded data
+### Nível 11 → 12
+- **Pedido:** The password for the next level is stored in the file data.txt, where all lowercase (a-z) and uppercase (A-Z) letters have been rotated by 13 positions
 - **Tentei:** Comecei com `ls` para ver o nome do arquivo. Usei cat data.txt para ver o texto cifrado. Depois tentei pegar a senha cifrada e usar echo TEBbmJCB8DlA0zTewHxVQ0JPLxMvDkeA | tr 'a-z' 'A-Z' 13, mas não deu certo. Depois tentei cat data.txt | tr 'ab' 'no' mas também não deu certo. Então tentei cat data.txt | tr 'a-zA-Z' 'n-mN-M', mas o tr não dá a volta completa no alfabeto, sendo necessário ir até a letra Z e depois do A até o final. 
 - **Resolvi com:** Usei cat data.txt | tr 'a-zA-Z' 'n-za-mN-ZA-M'.
 - **Aprendi:** tr é um comando para traduzir textos em outros, utilizando de parâmetros que você mesmo define. No meu caso eu precisava dar uma volta no alfabeto, já que A -> N, e N -> A. Assim, tinha que percorrer do N até o Z, e do A até o M, para completar a volta no alfabeto. As listas criadas são independentes, então ele substitui um caractere pelo da outra, e o que não estiver na lista, fica igual, como números, espaço e pontuação.
+
+### Nível 12 → 13
+- **Pedido:** The password for the next level is stored in the file data.txt, which is a hexdump of a file that has been repeatedly compressed. For this level it may be useful to create a directory under /tmp in which you can work. Use mkdir with a hard to guess directory name. Or better, use the command “mktemp -d”. Then copy the datafile using cp, and rename it using mv
+- **Tentei:** `gzip -d > arquivo`: o `gzip -d` descomprime no lugar e não escreve na saída; o `>` só criava arquivos vazios. `gzip -d` sem a extensão `.gz` dá "unknown suffix". Renomeei uma camada já descomprimida e tentei descomprimir de novo com o formato errado. Ou seja, tinha que rodar `file` depois de cada passo e não confiar no nome do arquivo.
+- **Resolvi com:** Usei uma pasta temporária `mktemp -d`, reverter o hexdump com `xxr -r` e repetir o ciclo:
+ ```
+  file X  ->  renomear com a extensão do formato real  ->  descomprimir  ->  ls
+  ```
+  até o `file` responder `ASCII text`.
+- **Aprendi:** Hexdump é uma representação em texto de bytes. `xxd -r` reverte isso. `gzip` e `bzip2` comprimem e trocam o arquivo de lugar, o `tar` só empacota e não apaga o original, também extrai os arquivos com o nome que foi guardado neles. Também, o `gzip` tem metadados que contam a história do arquivo, o nome original dele. Nesse caso, um dos exemplos foi quando ele contou `(was data2.bin)`.
+
+### Nível 13 → 14
+- **Pedido:** The password for the next level is stored in /etc/bandit_pass/bandit14 and can only be read by user bandit14. For this level, you don’t get the next password, but you get a private SSH key that can be used to log into the next level. Look at the commands that logged you into previous bandit levels, and find out how to use the key for this level.
+- **Tentei:** Rodei o `scp` dentro do servidor do Bandit (prompt `bandit13@bandit`), ele tentou copiar o arquivo para ele mesmo (`127.0.0.1`). O `scp` roda na máquina que recebe o arquivo. Na primeira conexão com a chave, o SSH recusou por permissões abertas demais ("UNPROTECTED PRIVATE KEY FILE").
+- **Resolvi com:**
+  ```bash
+  # no Fedora
+  scp -P 2220 bandit13@bandit.labs.overthewire.org:sshkey.private ~/.local/share/bandit/
+  chmod 600 ~/.local/share/bandit/sshkey.private
+  ssh -i ~/.local/share/bandit/sshkey.private bandit14@bandit.labs.overthewire.org -p 2220
+  # já como bandit14
+  cat /etc/bandit_pass/bandit14
+  ```
+  Assim consegui acessar a senha.
+- **Aprendi:** Como funciona autenticação por chave: a pública fica no servidor (`~/.ssh/authorized_keys`), a privada fica com o cliente; o cliente assina um desafio e a privada nunca viaja pela rede. O SSH recusa chave privada legível por outros: `chmod 600`, permitindo que só o dono leia e escreva. `scp` copia arquivos por SSH; a porta é `-P` maiúsculo, diferente do `ssh` que é `-p` minúsculo.
+
+### Nível 14 → 15
+- **Pedido:** The password for the next level can be retrieved by submitting the password of the current level to port 30000 on localhost.
+- **Tentei:** Entrei com o usuário do level anterior.  
+- **Resolvi com:** Usei `nc 127.0.0.1 30000`. Em seguida colei a senha do level anterior.
+- **Aprendi:** `nc` abre uma conexão TCP crua, sem nenhum protocolo ouvindo por cima. Então consigo conversar diretamente com o programa naquela porta.
+
+### Nível 15 → 16
+- **Pedido:** The password for the next level can be retrieved by submitting the password of the current level to port 30001 on localhost using SSL/TLS encryption
+- **Tentei:** Procurei "TLS" no `man openssl` e no `openssl -help` e não achei nada. O `openssl` funciona com subcomandos, cada um com a própria ajuda. O `openssl help` lista os subcomandos, e o cliente TLS é o `s_client`. `openssl s_client -help | grep connect` não filtrava nada, porque a ajuda sai no stderr, "cano 2" da saída dos programas, e o pipe só leva o stdout "cano 1". Resolvi com `2>&1`, que junta o stderr ao stdout antes do pipe. Primeira tentativa: `openssl 127.0.0.1:30001 <senha>`. Esqueci do subcomando `s_client` e a opção `-connect`, e a senha foi como argumento, que o `s_client` não envia ao servidor. A senha tem que ser enviada depois que a conexão abre, como no nível anterior.
+- **Resolvi com:** Usei openssl s_client -connect 127.0.0.1:30001. Após a enxurrada do terminal digitei a senha do level e adquiri a nova.
+- **Aprendi:** Senha como argumento fica no histórico do shell e aparece no `ps` para outros usuários. TLS é uma camada entre o TCP e a aplicação, que antes de qualquer dado, tem um handshake em que o servidor apresenta um certificado e os dois combinam chaves; depois, tudo viaja criptografado. Por isso o `nc` não funciona aqui, porque ele mandaria texto cru para quem espera um handshake. `openssl s_client -connect host:porta` é o "`nc` com TLS, ele faz o handshake e depois liga o teclado na conexão. Ferramentas com subcomandos (`openssl`, `git`) têm ajuda por subcomando: `openssl help` lista e `openssl <sub> -help` detalha.
+
+### Nível 16 → 17
+- **Pedido:** The credentials for the next level can be retrieved by submitting the password of the current level to a port on localhost in the range 31000 to 32000. First find out which of these ports have a server listening on them. Then find out which of those speak SSL/TLS and which don’t. There is only 1 server that will give the next credentials, the others will simply send back to you whatever you send to it.
+- **Tentei:** Varri o intervalo com `nmap -p 31000-32000 localhost` e encontrei 5 portas abertas. Ao rodar o `-sV` nelas, separei a lista com espaço. O shell quebrou em vários argumentos, o `-p` ficou só com a primeira porta e o `nmap` tentou resolver as outras como nomes de máquinas. A lista tem que ser um argumento só: `-p 31xxx,31xxx,...`. Tentei o `openssl s_client` na porta que o `nmap` identificou como `echo` sem TLS. Deu erro de `unexpected message`, o serviço devolveu o meu próprio ClientHello. Na porta certa, colei a senha e o `s_client` só respondeu `KEYUPDATE`: a senha começa com `k`, e no modo interativo o `s_client` trata `Q`, `R`, `k` e `K` no início da linha como comandos. Resolvi com `-quiet` que desliga esses comandos.
+- **Resolvi com:** Usei openssl s_client -connect 127.0.0.1:31790 -quiet, colei a chave do desafio, copiei a chave SSH nova, criei um documento, colei ela e mudei as permissões.
+- **Aprendi:** Varredura de portas com `nmap`: `-p` escolhe as portas, intervalo `a-b` ou lista `a,b,c` sem espaços; `-sV` conversa com cada porta para identificar o serviço, e é lento, por isso é bom rodar só nas portas abertas. Depois afunilar as abertas que falam TLS, com `ssl` na coluna SERVICE, é a que responde diferente. `openssl s_client` interativo interpreta letras no início da linha como comandos, e `-quiet` anula isso. Quando tiver uma chave privada em arquivo: copiar do `BEGIN` ao `END`, terminar com quebra de linha, `chmod 600`, `ssh -i`. Depois de entrar, ler a senha em `/etc/bandit_pass/` para não depender mais da chave.
+
+### Nível 17 → 18
+- **Pedido:** There are 2 files in the homedirectory: passwords.old and passwords.new. The password for the next level is in passwords.new and is the only line that has been changed between passwords.old and passwords.new
+- **Tentei:**   
+- **Resolvi com:** Usei `diff passwords.old passwords.new`. O resultado da new me deu a chave.
+- **Aprendi:** `  ` é o comando pra ver a diferença entre 2 arquivos.
+
+### Nível 18 → 19
+- **Pedido:** The password for the next level is stored in a file readme in the homedirectory. Unfortunately, someone has modified .bashrc to log you out when you log in with SSH.
+- **Tentei:** Usei primeiro `ssh bandit18@bandit.labs.overthewire.org -p 2220 cat ~/readme`, mas tive uma mensagem de erro. O comando com ~ normal me retorna a busca no meu próprio ambiente, o meu shell expandiu o ~ para o meu home. 
+- **Resolvi com:** Usei `ssh bandit18@bandit.labs.overthewire.org -p 2220 'cat ~/readme'`.
+- **Aprendi:** O ssh aceita um comando depois do destino de conexão, rodando esse comando ao invés de abrir um shell interativo no servidor, mostra a saída e desconecta. Ao usar aspas simples nos comandos começando com ~, o shell não expande e o comando passa adiante pro servidor.
+
