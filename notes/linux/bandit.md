@@ -155,3 +155,8 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Resolvi com:** Usei `ssh bandit18@bandit.labs.overthewire.org -p 2220 'cat ~/readme'`.
 - **Aprendi:** O ssh aceita um comando depois do destino de conexão, rodando esse comando ao invés de abrir um shell interativo no servidor, mostra a saída e desconecta. Ao usar aspas simples nos comandos começando com ~, o shell não expande e o comando passa adiante pro servidor.
 
+### Nível 19 → 20
+- **Pedido:** To gain access to the next level, you should use the setuid binary in the homedirectory. Execute it without arguments to find out how to use it. The password for this level can be found in the usual place (/etc/bandit_pass), after you have used the setuid binary.
+- **Tentei:** Usei o ls -l pra conseguir ler os metadados e verificar que o s do setuid estava realmente no usuário. Depois rodei o ./bandit20-do e entendi como usava, com a explicação que se abriu. Usei ./bandit20-do whoami e ./bandit20-do id para poder entender como o setuid funcionava.
+- **Resolvi com:** Usei ./bandit20-do cat /etc/bandit_pass/bandit20 para acessar a senha.
+- **Aprendi:** O setuid me dá a permissão de usar o arquivo binário como intermediário, não precisando ser necessariamente o bandit20. o uid é o usuário real, e o euid é o usuário com quais as permissões o processo age. Por causa do setuid, o comando roda como bandit20, mesmo eu sendo o 19. 
