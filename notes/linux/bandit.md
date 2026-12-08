@@ -160,3 +160,9 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Tentei:** Usei o ls -l pra conseguir ler os metadados e verificar que o s do setuid estava realmente no usuário. Depois rodei o ./bandit20-do e entendi como usava, com a explicação que se abriu. Usei ./bandit20-do whoami e ./bandit20-do id para poder entender como o setuid funcionava.
 - **Resolvi com:** Usei ./bandit20-do cat /etc/bandit_pass/bandit20 para acessar a senha.
 - **Aprendi:** O setuid me dá a permissão de usar o arquivo binário como intermediário, não precisando ser necessariamente o bandit20. o uid é o usuário real, e o euid é o usuário com quais as permissões o processo age. Por causa do setuid, o comando roda como bandit20, mesmo eu sendo o 19. 
+
+### Nível 20 → 21
+- **Pedido:** There is a setuid binary in the homedirectory that does the following: it makes a connection to localhost on the port you specify as a commandline argument. It then reads a line of text from the connection and compares it to the password in the previous level (bandit20). If the password is correct, it will transmit the password for the next level (bandit21).
+- **Tentei:** Usei `nc -p localhost 51234`, mas ele não escutava nada, porque sem o `-l` o `nc` é cliente, e no netcat o `-p` define a porta de origem de uma conexão.
+- **Resolvi com:** Usei `nc -l 51234` no primeiro terminal, e no segundo terminal usei `./suconnect 51234`. Abri 2 terminais porque era mais fácil para fazer a conversa na rede.
+- **Aprendi:** O `nc` faz os 2 papeis, de escutar e conectar. com `-l` ele ouve, e sem a opção ele conecta. O servidor de conexão precisa estar escutando antes de alguém tentar conectar. Reverse shell utiliza esse método, deixar uma porta aberta e algum alvo conectar em mim.
