@@ -166,3 +166,24 @@ Níveis 0 → 15 no mínimo (até ~20 se render). Os níveis 0–12 cobrem naveg
 - **Tentei:** Usei `nc -p localhost 51234`, mas ele não escutava nada, porque sem o `-l` o `nc` é cliente, e no netcat o `-p` define a porta de origem de uma conexão.
 - **Resolvi com:** Usei `nc -l 51234` no primeiro terminal, e no segundo terminal usei `./suconnect 51234`. Abri 2 terminais porque era mais fácil para fazer a conversa na rede.
 - **Aprendi:** O `nc` faz os 2 papeis, de escutar e conectar. com `-l` ele ouve, e sem a opção ele conecta. O servidor de conexão precisa estar escutando antes de alguém tentar conectar. Reverse shell utiliza esse método, deixar uma porta aberta e algum alvo conectar em mim.
+
+### Nível 21 → 22
+- **Pedido:** A program is running automatically at regular intervals from cron, the time-based job scheduler. Look in /etc/cron.d/ for the configuration and see what command is being executed.
+- **Tentei:** Olhei primeiro na pasta que ele manda no enunciado. Achei um script do `bandit22`. Dei um `cat` nele e vi um diretório raiz de onde o `.sh` é executado. Fui até ele e dei um `cat` no `.sh`. Vi que ele joga a senha num arquivo na pasta `tmp` para todos poderem ter acesso, usando `chmod`.
+- **Resolvi com:** Usei `cat /tmp/>nome_da_pasta<` e consegui pegar a senha.
+- **Aprendi:** O `cron` executa comandos em horários e datas definidos, e seguir a trilha do `cron` me leva aos scripts, o que eles fazem e onde deixam o resultado. 
+
+### Nível 22 → 23
+- **Pedido:** A program is running automatically at regular intervals from cron, the time-based job scheduler. Look in /etc/cron.d/ for the configuration and see what command is being executed.
+NOTE: Looking at shell scripts written by other people is a very useful skill. The script for this level is intentionally made easy to read. If you are having problems understanding what it does, try executing it to see the debug information it prints.
+- **Tentei:** Refiz os mesmos passos do nível 21.
+- **Resolvi com:** Quando cheguei no `.sh` executado, era um simples algoritmo em bash pra calcular o nome da pasta depois do `tmp`. Executei a hash e consegui o nome da pasta, e depois acessei da mesma maneira que o nível anterior, com um `cat` no `/tmp/>nome_da_pasta<`.
+- **Aprendi:** Um nome secreto de arquivo feito a partir de informações públicas não é segredo nenhum, assim, qualquer um que lê o script sabe reproduzir os passos.
+
+### Nível 23 → 24
+- **Pedido:** A program is running automatically at regular intervals from cron, the time-based job scheduler. Look in /etc/cron.d/ for the configuration and see what command is being executed.
+NOTE: This level requires you to create your own first shell-script. This is a very big step and you should be proud of yourself when you beat this level!
+NOTE 2: Keep in mind that your shell script is removed once executed, so you may want to keep a copy around…
+- **Tentei:** Reaproveitei os passos anteriores, mas quando cheguei a ler o `.sh` me dava apenas um script de algo que ocorria. O script roda como `bandit24`, que acessa a senha, mas eu sou o `bandit23` por enquanto. Então com o script rodando comoo `bandit24`, preciso de um jeito de pegar essa senha e colocar em um lugar que eu consiga ler.
+- **Resolvi com:** Criei uma pasta temporária que só eu tinha acesso com `mktemp -d`. Peguei essa pasta e usei `chmod 777`. Criei então um script de pegar a senha, usando `cat` e mandando para um arquivo que seria criado quando o script rodasse. Dei permissão `chmod +x` para o script que escrevi. Copiei então o script para a pasta que roda ele: `cp /tmp/tmp.oXApeDsQiQ/pegaSenha.sh /var/spool/bandit24/foo`. Depois disso foi uma questão de esperar e usar o `ls -A` para verificar se o `.txt` que mandei criar aparecia. Uma vez que apareceu, li ele com `cat` e peguei a senha para o próximo nível.
+- **Aprendi:** O `cron` remove o script uma vez que ele roda, `rm -rf`, então se ele sumir é um sinal de que rodou o script. O script também precisa ser executável e ser do dono certo, senão o timeout do `cron` não roda ele. Também, uma pasta onde um usuário menos privilegiado consegue escrever scripts que um usuário mais privilegiado pode rodar scripts é um caminho fácil de escalação de privilégio.
